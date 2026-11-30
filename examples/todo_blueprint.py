@@ -1,3 +1,10 @@
+"""Todo API mounted on a Flask blueprint.
+
+Run ``python examples/todo_blueprint.py`` from the repository root and open
+http://127.0.0.1:5000/api/1/ for Swagger UI. The blueprint mounts the API at
+``/api/1``, so requesting ``/`` returns 404.
+"""
+
 from flask import Flask, Blueprint
 from flask_restx import Api, Resource, fields
 
