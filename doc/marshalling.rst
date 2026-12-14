@@ -298,7 +298,7 @@ structures and render them appropriately. ::
     '{"billing_address": {"line 1": "123 fake street", "line 2": null, "state": "NY", "zip": "10468", "city": "New York"}, "name": "bob", "shipping_address": {"line 1": "555 nowhere", "line 2": null, "state": "NY", "zip": "10468", "city": "New York"}}'
 
 This example uses two :class:`~fields.Nested` fields.
-The :class:`~fields.Nested` constructor takes a dict of fields to render as sub-fields.input.
+The :class:`~fields.Nested` constructor takes a :class:`Model` or a dict of fields to render as sub-fields.
 The important difference between the :class:`~fields.Nested` constructor and nested dicts (previous example),
 is the context for attributes.
 In this example,
@@ -310,6 +310,26 @@ whereas in the previous example ``data.addr1`` was the location attribute.
 Remember: :class:`~fields.Nested` and :class:`~fields.List` objects create a new scope for attributes.
 
 By default when the sub-object is `None`, an object with default values for the nested fields will be generated instead of `null`. This can be modified by passing the `allow_null` parameter, see the :class:`~fields.Nested` constructor for more details.
+
+.. note ::
+    Passing a plain ``dict`` to :class:`~fields.Nested` works only when calling :func:`marshal` directly.
+    When defining models with :meth:`Api.model` or :meth:`Namespace.model` (or using decorators such as :meth:`~Api.marshal_with` and :meth:`~Api.expect`), pass a registered :class:`Model` instance so Swagger schema generation can resolve the nested definition:
+
+    .. code-block:: python
+
+        address_fields = api.model('Address', {
+            'line 1': fields.String(attribute='addr1'),
+            'line 2': fields.String(attribute='addr2'),
+            'city': fields.String,
+            'state': fields.String,
+            'zip': fields.String,
+        })
+
+        resource_fields = api.model('Resource', {
+            'name': fields.String,
+            'billing_address': fields.Nested(address_fields),
+            'shipping_address': fields.Nested(address_fields),
+        })
 
 Use :class:`~fields.Nested` with :class:`~fields.List` to marshal lists of more complex objects:
 
