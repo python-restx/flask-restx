@@ -237,7 +237,9 @@ class Nested(Raw):
     Allows you to nest one set of fields inside another.
     See :ref:`nested-field` for more information
 
-    :param dict model: The model dictionary to nest
+    :param model: The :class:`Model` or dictionary of fields to nest. A registered
+        :class:`Model` (created via :meth:`Api.model` or :meth:`Namespace.model`)
+        is required for Swagger schema generation.
     :param bool allow_null: Whether to return None instead of a dictionary
         with null keys, if a nested dictionary has all-null keys
     :param bool skip_none: Optional key will be used to eliminate inner fields
