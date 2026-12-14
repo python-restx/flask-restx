@@ -7,5 +7,5 @@
 {% endfor%}
 {% endif %}
 #}
-<script src="{{ swagger_static('swagger-ui-bundle.js') }}"></script>
-<script src="{{ swagger_static('swagger-ui-standalone-preset.js') }}"></script>
+<script src="{{ swagger_static('swagger-ui-bundle.js') }}"{{ swagger_nonce_attr }}></script>
+<script src="{{ swagger_static('swagger-ui-standalone-preset.js') }}"{{ swagger_nonce_attr }}></script>
