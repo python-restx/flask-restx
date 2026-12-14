@@ -15,6 +15,31 @@ class APIDocTest(object):
         response = client.get(url_for("doc"))
         assert response.status_code == 200
         assert response.content_type == "text/html; charset=utf-8"
+        assert b" nonce=" not in response.data
+
+    def test_apidoc_uses_one_csp_nonce_per_response(self, app, client):
+        nonces = iter(["first", "second"])
+        app.jinja_env.globals["csp_nonce"] = lambda: next(nonces)
+        restx.Api(app)
+
+        for nonce in ("first", "second"):
+            response = client.get(url_for("doc"))
+            assert response.status_code == 200
+            html = response.get_data(as_text=True)
+            assert f'<style nonce="{nonce}">' in html
+            assert f'<script type="text/javascript" nonce="{nonce}">' in html
+            for filename in ("swagger-ui-bundle.js", "swagger-ui-standalone-preset.js"):
+                src = url_for("restx_doc.static", filename=filename)
+                assert f'<script src="{src}" nonce="{nonce}">' in html
+
+    @pytest.mark.parametrize("nonce", ["", None])
+    def test_apidoc_omits_empty_csp_nonce(self, app, client, nonce):
+        app.jinja_env.globals["csp_nonce"] = lambda: nonce
+        restx.Api(app)
+
+        response = client.get(url_for("doc"))
+        assert response.status_code == 200
+        assert b" nonce=" not in response.data
 
     def test_default_apidoc_on_root_lazy(self, app, client):
         api = restx.Api(version="1.0")

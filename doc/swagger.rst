@@ -939,6 +939,42 @@ You can control the Swagger UI path with the ``doc`` parameter (defaults to the 
     assert url_for('api.doc') == '/api/doc/'
 
 
+Content Security Policy
+^^^^^^^^^^^^^^^^^^^^^^^
+
+If your application provides a Jinja callable named ``csp_nonce``, Swagger UI
+calls it once per page render. It uses the result as the nonce for its script
+tags and inline style block. An empty result omits the nonce attributes.
+
+For example, Flask-Talisman can supply both the callable and the matching
+Content Security Policy header:
+
+.. code-block:: python
+
+    from flask import Flask
+    from flask_restx import Api
+    from flask_talisman import Talisman
+
+    app = Flask(__name__)
+    Talisman(
+        app,
+        content_security_policy={
+            "default-src": "'self'",
+            "script-src": "'self'",
+            "style-src": "'self'",
+        },
+        content_security_policy_nonce_in=["script-src", "style-src"],
+    )
+    api = Api(app)
+
+Your application must generate a fresh, unpredictable nonce for each response
+and use the same value in the policy header and the template. Avoid caching
+pages containing a nonce. Check your policy separately for resources loaded
+by Swagger UI at runtime.
+
+Swagger UI options
+^^^^^^^^^^^^^^^^^^
+
 You can specify a custom validator URL by setting ``config.SWAGGER_VALIDATOR_URL``:
 
 .. code-block:: python

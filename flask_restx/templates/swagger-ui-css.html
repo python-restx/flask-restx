@@ -11,7 +11,13 @@
 #}
 <link media="screen" rel="stylesheet" type="text/css" href="{{ swagger_static('droid-sans.css') }}" />
 <link media="screen" rel="stylesheet" type="text/css" href="{{ swagger_static('swagger-ui.css') }}" />
-<style>
+<style{{ swagger_nonce_attr }}>
+#swagger-ui-icons {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
 html
 {
   box-sizing: border-box;
