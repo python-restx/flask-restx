@@ -34,6 +34,7 @@ Enhancements
 
 ::
 
+   * Document testing resources with Flask's test client. (#189) [ketpatil77]
    * Drop support for Python 3.9 (EOL); require Python 3.10 or newer. [python-restx]
    * Declare and test support for Python 3.13 and 3.14 (CPython). [python-restx]
    * Expand GitHub Actions and tox coverage: PyPy 3.11 with both Flask 2.x and Flask 3.x; exclude Flask 2 on 3.13/3.14 where unsupported. [python-restx]

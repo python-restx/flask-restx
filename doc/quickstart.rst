@@ -117,6 +117,47 @@ See :ref:`swaggerui` for a complete documentation on the automatic documentation
     the :class:`~Api` object.
 
 
+Testing a resource
+------------------
+
+Use Flask's :doc:`test client <flask:testing>` to call a Flask-RESTX
+resource without starting a server. Replace the application import in this
+example with your own. If you use an application factory, create the app with
+your test configuration before calling ``app.test_client()``.
+
+For the hello-world application above, save this test as ``test_api.py``
+next to ``api.py``:
+
+.. code-block:: python
+
+    import pytest
+
+    from api import app
+
+
+    @pytest.fixture
+    def client():
+        app.config.update(TESTING=True)
+        return app.test_client()
+
+
+    def test_hello(client):
+        response = client.get("/hello")
+        assert response.status_code == 200
+        assert response.get_json() == {"hello": "world"}
+
+
+    def test_hello_rejects_post(client):
+        response = client.post("/hello", json={"hello": "world"})
+        assert response.status_code == 405
+
+Run the example with ``python -m pytest test_api.py``. For resources that
+accept JSON, pass the request payload as ``json=...`` to the relevant client
+method, then assert the status code and response body. Keep external services
+and production databases out of these tests by injecting test dependencies
+when you create the application.
+
+
 Resourceful Routing
 -------------------
 The main building block provided by Flask-RESTX are resources.
