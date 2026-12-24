@@ -182,11 +182,17 @@ class RawModel(ModelBase):
 
     @property
     def _schema(self):
+        from .fields import Wildcard
+
         properties = self.wrapper()
+        additional_properties = False if self.__strict__ else None
         required = set()
         discriminator = None
         for name, field in self.items():
             field = instance(field)
+            if name == "*" and isinstance(field, Wildcard):
+                additional_properties = field.container.__schema__
+                continue
             properties[name] = field.__schema__
             if field.required:
                 required.add(name)
@@ -196,13 +202,11 @@ class RawModel(ModelBase):
         definition = {
             "required": sorted(list(required)) or None,
             "properties": properties,
+            "additionalProperties": additional_properties,
             "discriminator": discriminator,
             "x-mask": str(self.__mask__) if self.__mask__ else None,
             "type": "object",
         }
-
-        if self.__strict__:
-            definition["additionalProperties"] = False
 
         return not_none(definition)
 

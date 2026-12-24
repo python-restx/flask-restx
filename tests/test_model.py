@@ -7,6 +7,33 @@ from flask_restx import fields, Model, OrderedModel, SchemaModel
 
 
 class ModelTest(object):
+    def test_nested_wildcard_schema(self):
+        item = Model("Item", {"name": fields.String})
+        model = Model("Items", {"*": fields.Wildcard(fields.Nested(item))})
+
+        schema = model.__schema__
+        assert "*" not in schema.get("properties", {})
+        assert schema["additionalProperties"] == {"$ref": "#/definitions/Item"}
+
+    def test_wildcard_alongside_named_fields(self):
+        model = Model(
+            "Scores",
+            {"name": fields.String(required=True), "*": fields.Wildcard(fields.Integer)},
+            strict=True,
+        )
+
+        assert model.__schema__ == {
+            "type": "object",
+            "properties": {"name": {"type": "string"}},
+            "required": ["name"],
+            "additionalProperties": {"type": "integer"},
+        }
+
+    def test_literal_star_field(self):
+        model = Model("Literal", {"*": fields.String})
+
+        assert model.__schema__["properties"] == {"*": {"type": "string"}}
+
     def test_model_as_flat_dict(self):
         model = Model(
             "Person",
