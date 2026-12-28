@@ -45,6 +45,7 @@ Bug Fixes
 
 ::
 
+   * Resolve nested models on hidden routes without adding them to Swagger (#531). [HENGXINMAO]
    * Adjust field tests for Python 3.14 (``staticmethod`` around ``functools.partial`` used as a class attribute). [python-restx]
 
 .. _section-1.3.1:
