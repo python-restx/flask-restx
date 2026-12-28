@@ -9,6 +9,30 @@ class PayloadTest(object):
         for error in errors:
             assert error in out["errors"]
 
+    def test_hidden_route_with_nested_and_public_models(self, app, client):
+        api = restx.Api(app, validate=True)
+        public = api.model("Public", {"id": restx.fields.Integer})
+        child = api.model("Child", {"name": restx.fields.String(required=True)})
+        parent = api.model("Parent", {"child": restx.fields.Nested(child)})
+
+        @api.route("/visible")
+        class Visible(restx.Resource):
+            @api.marshal_with(public)
+            def get(self):
+                return {"id": 1}
+
+        @api.route("/hidden", doc=False)
+        class Hidden(restx.Resource):
+            @api.expect(parent)
+            def post(self):
+                return {}
+
+        assert client.post_json("/hidden", {"child": {"name": "Ada"}}) == {}
+        self.assert_errors(client, "/hidden", {"child": {}}, "child.name")
+        spec = client.get_json("/swagger.json")
+        assert "/hidden" not in spec["paths"]
+        assert set(spec["definitions"]) == {"Public"}
+
     def test_validation_false_on_constructor(self, app, client):
         api = restx.Api(app, validate=False)
 

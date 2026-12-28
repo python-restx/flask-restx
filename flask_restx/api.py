@@ -834,8 +834,14 @@ class Api(object):
             registry = Registry()
             schema = self.__schema__
 
-            # If schema has definitions, register it
             if "definitions" in schema:
+                # Hidden routes can reference models omitted from Swagger.
+                # Extend only the validator's copy, not the public schema.
+                definitions = schema["definitions"].copy()
+                for name, model in self.models.items():
+                    if name not in definitions:
+                        definitions[name] = model.__schema__
+                schema = {**schema, "definitions": definitions}
                 schema_id = schema.get("$id", "http://localhost/schema.json")
                 registry = registry.with_resource(schema_id, schema)
             else:
