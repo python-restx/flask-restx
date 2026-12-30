@@ -10,6 +10,7 @@ from collections.abc import Hashable
 from flask import current_app
 
 from . import fields
+from .errors import SpecsError
 from .model import Model, ModelBase, OrderedModel
 from .reqparse import RequestParser
 from .utils import merge, not_none, not_none_sorted
@@ -656,9 +657,13 @@ class Swagger(object):
         return response
 
     def serialize_definitions(self):
-        return dict(
-            (name, model.__schema__) for name, model in self._registered_models.items()
-        )
+        definitions = {}
+        for name, model in self._registered_models.items():
+            try:
+                definitions[name] = model.__schema__
+            except Exception as exc:
+                raise SpecsError(f"Unable to render schema for model {name!r}") from exc
+        return definitions
 
     def serialize_schema(self, model):
         if isinstance(model, (list, tuple)):

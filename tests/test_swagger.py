@@ -237,6 +237,18 @@ class SwaggerTest(object):
 
         assert list(api.__schema__.keys()) == ["error"]
 
+    def test_specs_endpoint_logs_failing_model(self, app, api, client, caplog):
+        def invalid_enum():
+            raise TypeError("Invalid enum values")
+
+        app.config["RESTX_INCLUDE_ALL_MODELS"] = True
+        api.model("Valid", {"name": restx.fields.String})
+        api.model("Broken", {"status": restx.fields.String(enum=invalid_enum)})
+
+        assert client.get_specs(status=500) == {"error": "Unable to render schema"}
+        assert "Unable to render schema for model 'Broken'" in caplog.text
+        assert "TypeError: Invalid enum values" in caplog.text
+
     def test_specs_endpoint_default_ns_with_resources(self, app, client):
         restx.Api(app)
         data = client.get_specs("")

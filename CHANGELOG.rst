@@ -38,6 +38,7 @@ Enhancements
    * Declare and test support for Python 3.13 and 3.14 (CPython). [python-restx]
    * Expand GitHub Actions and tox coverage: PyPy 3.11 with both Flask 2.x and Flask 3.x; exclude Flask 2 on 3.13/3.14 where unsupported. [python-restx]
    * Refresh test and release tooling (pytest, pytest-benchmark, pytest-profiling, twine) for newer interpreters. GitHub Actions pre-installs compatible ``rpds-py`` (and ``readme-renderer`` for PyPy 3.11) for PyPy jobs; tox pins ``rpds-py`` for local PyPy envs. [python-restx]
+   * Include the model name in the logged traceback when a Swagger definition fails to render. (#605) [and910805]
 
 .. _bug_fixes-1.3.3
 Bug Fixes
